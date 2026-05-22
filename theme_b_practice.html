@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theme B Practice — IB Physics SL</title>
+<style>
+  :root{
+    --thermal:#C00000; --greenhouse:#2E7D32; --gas:#1565C0; --circuits:#6A1B9A; --mixed:#444;
+    --ink:#1a1a1a; --muted:#666; --line:#e3e3e3; --warn:#B00020; --gold:#B8860B;
+  }
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);
+    margin:0;background:#fafafa;line-height:1.5}
+  .wrap{max-width:740px;margin:0 auto;padding:18px}
+  h1{font-size:24px;margin:0}
+  .sub{color:var(--muted);font-size:14px;margin:4px 0 0}
+  .stats{font-size:13px;color:var(--muted);text-align:right}
+  .stats b{color:var(--ink)}
+  .callout{background:#FFF8E1;border:1px solid var(--gold);border-radius:10px;padding:12px;font-size:14px;margin:14px 0}
+  .callout b{color:var(--gold)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px;
+    box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .label{font-size:13px;font-weight:700;margin-bottom:7px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chip{padding:7px 13px;border-radius:20px;border:1px solid #ccc;background:#fff;color:#333;
+    font-weight:600;font-size:13px;cursor:pointer;transition:.15s}
+  .chip.on{color:#fff}
+  .btn{width:100%;padding:14px;border-radius:10px;border:none;color:#fff;font-weight:700;
+    font-size:16px;cursor:pointer}
+  .btn.dark{background:var(--ink)}
+  .qmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+  .qmeta .ct{font-weight:700}
+  .qtext{font-size:17px;white-space:pre-wrap}
+  textarea{width:100%;min-height:120px;margin-top:14px;padding:11px;border-radius:8px;
+    border:1px solid #ccc;font-size:14px;font-family:inherit;resize:vertical}
+  .reveal{margin-top:12px}
+  .ans{background:#f0f4f8;border-radius:8px;padding:14px;font-size:14px;white-space:pre-wrap;margin-top:10px}
+  .marks{background:#E8F5E9;border-radius:8px;padding:12px;font-size:14px;margin-top:10px}
+  .marks b{color:var(--greenhouse)}
+  .selfmark{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .smbtn{flex:1;min-width:120px;padding:11px;border-radius:9px;border:1px solid #ccc;background:#fff;
+    font-weight:700;font-size:14px;cursor:pointer}
+  .hidden{display:none}
+  .foot{font-size:12px;color:#999;text-align:center;margin:22px 0}
+  details summary{cursor:pointer;font-weight:700;font-size:14px}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+    <div><h1>Theme B Practice</h1><p class="sub">IB Physics SL · B.1 Thermal · B.2 Greenhouse · B.3 Gas · B.5 Circuits</p></div>
+    <div class="stats">Attempts: <b id="sDone">0</b> · Self-scored: <b id="sScore">0/0</b></div>
+  </div>
+
+  <div class="callout">
+    <b>How to use this (the part that actually raises marks):</b> Pick a topic. Attempt the question
+    <b>closed-book</b> in the box — write every line. THEN reveal the examiner answer and mark yourself honestly
+    against the points listed. Run at least <b>3 reps</b> before the test. Reading the answers without attempting first
+    is what scored us low last time.
+  </div>
+
+  <!-- SETUP -->
+  <div class="card" id="setup">
+    <div class="label">Topic</div>
+    <div class="chips" id="topicChips"></div>
+    <div class="label">Question type</div>
+    <div class="chips" id="typeChips"></div>
+    <button class="btn" id="genBtn">Give Me a Question →</button>
+  </div>
+
+  <!-- QUESTION -->
+  <div class="card hidden" id="qcard">
+    <div class="qmeta">
+      <span class="ct" id="qCt"></span>
+      <span><span class="pill" id="qPill"></span> &nbsp;[<span id="qMarks"></span> marks]</span>
+    </div>
+    <div class="qtext" id="qText"></div>
+    <textarea id="ansBox" placeholder="Your full attempt — show every line. 'Show that' ends at their target. 'Explain' uses full sentences with 'because'."></textarea>
+    <button class="btn dark" id="revealBtn" style="margin-top:8px">I've Attempted It — Reveal Examiner Answer</button>
+
+    <div class="reveal hidden" id="revealArea">
+      <div class="marks" id="markPoints"></div>
+      <details style="margin-top:10px"><summary>Show full-mark model answer</summary>
+        <div class="ans" id="modelAns"></div>
+      </details>
+      <div class="label" style="margin-top:14px">Mark yourself honestly — did you get it?</div>
+      <div class="selfmark">
+        <button class="smbtn" data-v="full" style="border-color:var(--greenhouse);color:var(--greenhouse)">Full marks</button>
+        <button class="smbtn" data-v="part" style="border-color:var(--gold);color:var(--gold)">Partial</button>
+        <button class="smbtn" data-v="none" style="border-color:var(--warn);color:var(--warn)">Missed it</button>
+      </div>
+      <button class="btn hidden" id="nextBtn" style="margin-top:14px">Next Question →</button>
+    </div>
+  </div>
+
+  <p class="foot">Attempt closed-book, then mark yourself honestly. Aim for at least 3 reps per topic before the test.</p>
+</div>
+
+<script>
+const TOPICS=[
+  {id:"thermal",label:"B.1 Thermal",color:"#C00000"},
+  {id:"greenhouse",label:"B.2 Greenhouse",color:"#2E7D32"},
+  {id:"gas",label:"B.3 Gas Laws",color:"#1565C0"},
+  {id:"circuits",label:"B.5 Circuits",color:"#6A1B9A"},
+  {id:"mixed",label:"Mixed",color:"#444"},
+];
+const TYPES=[
+  {id:"showthat",label:"Show that / Deduce"},
+  {id:"calculate",label:"Calculate"},
+  {id:"explain",label:"Explain / Describe"},
+  {id:"any",label:"Any type"},
+];
+
+// Question bank. Each: topic, type, marks, q, points (mark-scheme bullets), model.
+const BANK=[
+ // ================= B.1 THERMAL =================
+ {topic:"thermal",type:"calculate",marks:3,
+  q:"A 0.45 kg block of aluminium is heated from 18 °C to 92 °C. Specific heat capacity of aluminium = 900 J/(kg·°C). Calculate the energy supplied.",
+  points:["Formula Q = mcΔT (1)","ΔT = 74 (1)","≈ 3.0×10⁴ J with unit (1)"],
+  model:"Q = mcΔT\nΔT = 92 − 18 = 74 °C\nQ = 0.45 × 900 × 74 = 29 970 ≈ 3.0×10⁴ J"},
+ {topic:"thermal",type:"calculate",marks:3,
+  q:"How much energy is needed to boil away 0.20 kg of water at 100 °C? Specific latent heat of vaporization = 2.26×10⁶ J/kg.",
+  points:["Selects Q = mL not mcΔT (1)","Substitutes 0.20 × 2.26×10⁶ (1)","4.52×10⁵ J with unit (1)"],
+  model:"Phase change at constant T → Q = mL\nQ = 0.20 × 2.26×10⁶ = 4.52×10⁵ J"},
+ {topic:"thermal",type:"calculate",marks:4,
+  q:"0.10 kg of ice at −15 °C is heated until it becomes water at 0 °C. Specific heat capacity of ice = 2100 J/(kg·°C); specific latent heat of fusion = 3.3×10⁵ J/kg. Calculate the total energy required.",
+  points:["Heats ice to 0 °C: Q₁ = mcΔT (1)","Melts: Q₂ = mL (1)","Adds the two stages (1)","Total ≈ 3.6×10⁴ J with unit (1)"],
+  model:"Stage 1 (warm ice to 0 °C): Q₁ = 0.10 × 2100 × 15 = 3150 J\nStage 2 (melt): Q₂ = mL = 0.10 × 3.3×10⁵ = 33 000 J\nTotal = Q₁ + Q₂ = 3150 + 33 000 ≈ 3.6×10⁴ J"},
+ {topic:"thermal",type:"calculate",marks:2,
+  q:"The Sun's surface temperature is 5800 K. Estimate the peak wavelength emitted. Wien constant = 2.9×10⁻³ m·K.",
+  points:["λmax = (2.9×10⁻³)/T (1)","≈ 5.0×10⁻⁷ m with unit (1)"],
+  model:"λmax × T = 2.9×10⁻³\nλmax = 2.9×10⁻³ / 5800 ≈ 5.0×10⁻⁷ m (500 nm)"},
+ {topic:"thermal",type:"calculate",marks:3,
+  q:"A black-body sphere of radius 0.20 m is at 400 K. σ = 5.67×10⁻⁸ W/(m²·K⁴). Calculate the power it radiates.",
+  points:["P = σAT⁴ with A = 4πR² (1)","A = 4π(0.20)² = 0.503 m² and substitution (1)","≈ 730 W with unit (1)"],
+  model:"P = σAT⁴, A = 4πR² = 4π(0.20)² = 0.503 m²\nP = 5.67×10⁻⁸ × 0.503 × (400)⁴\nP = 5.67×10⁻⁸ × 0.503 × 2.56×10¹⁰ ≈ 730 W"},
+ {topic:"thermal",type:"calculate",marks:2,
+  q:"A surface absorbs 240 W/m² and behaves as a black body in equilibrium. σ = 5.67×10⁻⁸. Calculate its equilibrium temperature.",
+  points:["Sets σT⁴ = 240, so T = (240/σ)^(1/4) (1)","≈ 255 K with unit (1)"],
+  model:"At equilibrium σT⁴ = 240\nT = (240 / 5.67×10⁻⁸)^(1/4) = (4.23×10⁹)^(1/4) ≈ 255 K"},
+ {topic:"thermal",type:"showthat",marks:3,
+  q:"A star is a sphere of radius R at surface temperature T, behaving as a black body. Show that its total radiated power (luminosity) is L = 4πσR²T⁴.",
+  points:["P = εσAT⁴ with ε = 1 for black body (1)","A = 4πR² for a sphere (1)","Combines to reach L = 4πσR²T⁴ — lands on target (1)"],
+  model:"Stefan–Boltzmann: P = εσAT⁴, ε = 1 (black body)\nSphere surface area A = 4πR²\nL = σ(4πR²)T⁴ = 4πσR²T⁴  ✓"},
+ {topic:"thermal",type:"showthat",marks:2,
+  q:"Given the internal energy of an ideal monatomic gas is U = (3/2)NkᵦT, show that the average kinetic energy per particle is (3/2)kᵦT.",
+  points:["Divides total U by N (1)","Reaches (3/2)kᵦT, depends only on T (1)"],
+  model:"Average KE per particle = U/N = (3/2)NkᵦT / N = (3/2)kᵦT  ✓ (depends only on absolute temperature)"},
+ {topic:"thermal",type:"explain",marks:2,
+  q:"Ice at 0 °C is supplied with energy and melts to water at 0 °C, with no temperature change. Explain this in terms of molecular energy.",
+  points:["Energy breaks/loosens intermolecular bonds → PE increases (1)","Average KE unchanged so temperature constant (1)"],
+  model:"The energy goes into breaking/loosening intermolecular bonds, raising the molecules' potential energy.\nThe average kinetic energy is unchanged, so the temperature stays constant."},
+ {topic:"thermal",type:"explain",marks:2,
+  q:"A hot metal sphere is placed in a sealed, evacuated container with cooler walls. Describe how it loses energy and state its final temperature.",
+  points:["Only radiation in a vacuum (no conduction/convection) (1)","Radiates more than it absorbs until it reaches wall temperature (1)"],
+  model:"In a vacuum there is no conduction or convection, so energy is lost only by radiation.\nThe sphere radiates more than it absorbs from the cooler walls, cooling until it reaches the wall temperature."},
+ {topic:"thermal",type:"explain",marks:2,
+  q:"Distinguish between the molecular motion in a solid and in a liquid of the same substance.",
+  points:["Solid: molecules vibrate about fixed positions (1)","Liquid: molecules can move/translate relative to one another (1)"],
+  model:"In a solid the molecules vibrate about fixed positions in a regular structure.\nIn a liquid the molecules are still close together but can move and slide relative to one another."},
+ {topic:"thermal",type:"explain",marks:1,
+  q:"State what is meant by the specific heat capacity of a substance.",
+  points:["Energy to raise temperature of 1 kg by 1 K (or 1 °C) (1)"],
+  model:"The energy required to raise the temperature of 1 kg of the substance by 1 K (or 1 °C)."},
+ {topic:"thermal",type:"explain",marks:2,
+  q:"Two bodies have the same temperature but emit thermal radiation at different rates per unit area. Suggest two reasons why.",
+  points:["Different emissivity / surface (1)","Different surface area (1)"],
+  model:"They may have different emissivities (e.g. dull/dark vs shiny surfaces radiate differently).\nThey may have different surface areas, so total radiated power differs even at the same temperature."},
+
+ // ================= B.2 GREENHOUSE =================
+ {topic:"greenhouse",type:"calculate",marks:2,
+  q:"The solar constant is S = 1361 W/m². Calculate the average intensity received per square metre over the whole Earth's surface, and state why it is not equal to S.",
+  points:["Mean = S/4 = 340 W/m² (1)","Because cross-section πR² intercepts but surface 4πR² radiates/averages (1)"],
+  model:"Mean intensity = S/4 = 1361/4 ≈ 340 W/m²\nEarth intercepts over πR² but averages over the whole surface 4πR², a factor of 4 larger."},
+ {topic:"greenhouse",type:"calculate",marks:2,
+  q:"A planet has albedo α = 0.30 and the mean solar intensity reaching it is 340 W/m². Calculate the intensity absorbed per square metre.",
+  points:["absorbed = (1−α) × incident (1)","0.70 × 340 = 238 ≈ 240 W/m² with unit (1)"],
+  model:"Absorbed fraction = 1 − 0.30 = 0.70\nAbsorbed = 0.70 × 340 = 238 ≈ 240 W/m²"},
+ {topic:"greenhouse",type:"calculate",marks:3,
+  q:"Treat Earth as a black body. Mean absorbed intensity = 240 W/m². σ = 5.67×10⁻⁸. Calculate Earth's predicted equilibrium temperature.",
+  points:["σT⁴ = 240 (1)","T = (240/σ)^(1/4) (1)","≈ 255 K with unit (1)"],
+  model:"At equilibrium, radiated = absorbed: σT⁴ = 240\nT = (240 / 5.67×10⁻⁸)^(1/4) ≈ 255 K"},
+ {topic:"greenhouse",type:"calculate",marks:2,
+  q:"A region's incident solar power is 600 W and it reflects 150 W (and radiates 450 W as infrared). Calculate the albedo.",
+  points:["α = reflected/incident, ignore radiated (1)","α = 150/600 = 0.25 (1)"],
+  model:"Albedo α = reflected ÷ incident = 150/600 = 0.25\n(The 450 W radiated as IR is emitted, not reflected — ignore it.)"},
+ {topic:"greenhouse",type:"calculate",marks:2,
+  q:"Earth–Sun distance is d. A planet orbits at 0.5d from the same Sun. By what factor is the solar intensity at the planet greater than at Earth?",
+  points:["Uses inverse-square I ∝ 1/d² (1)","Factor = (1/0.5)² = 4 (1)"],
+  model:"Intensity ∝ 1/d². At half the distance, I scales by (d/0.5d)² = (2)² = 4.\nThe intensity is 4× greater."},
+ {topic:"greenhouse",type:"showthat",marks:3,
+  q:"The Sun has radius R and surface temperature T. Show that the solar power incident per unit area at distance d is σR²T⁴/d².",
+  points:["Sun's total power L = σ(4πR²)T⁴ (1)","Spread over sphere area 4πd² at distance d (1)","Divides and cancels 4π to reach σR²T⁴/d² — lands on target (1)"],
+  model:"Sun's luminosity: L = σ × 4πR² × T⁴\nAt distance d this spreads over a sphere of area 4πd²\nPower per unit area = L/(4πd²) = σ(4πR²)T⁴ / (4πd²) = σR²T⁴/d²  ✓"},
+ {topic:"greenhouse",type:"showthat",marks:2,
+  q:"Radiation of luminosity L spreads equally in all directions. Show that the intensity at distance d is I = L/(4πd²).",
+  points:["Power spreads over sphere of area 4πd² (1)","Intensity = L ÷ 4πd² — target reached (1)"],
+  model:"At distance d the power L is spread over a sphere of radius d, area 4πd².\nIntensity = power/area = L/(4πd²)  ✓"},
+ {topic:"greenhouse",type:"explain",marks:3,
+  q:"The measured average surface temperature of Earth is higher than the value calculated treating Earth as a black body. Explain why.",
+  points:["Earth re-emits at longer (infrared) wavelengths (1)","Greenhouse gases absorb some of this IR (1)","Re-radiate some back to surface, raising T (1)"],
+  model:"Earth re-emits radiation at longer (infrared) wavelengths.\nGreenhouse gases in the atmosphere absorb some of this infrared.\nThey re-radiate some back to the surface, raising its temperature."},
+ {topic:"greenhouse",type:"explain",marks:2,
+  q:"Explain how burning fossil fuels can raise the Earth's average surface temperature.",
+  points:["Releases more CO₂ (greenhouse gas) into atmosphere (1)","More IR absorbed and re-radiated back → enhanced greenhouse effect → higher T (1)"],
+  model:"Burning fossil fuels releases more carbon dioxide, a greenhouse gas, into the atmosphere.\nThis absorbs and re-radiates more infrared back to the surface — an enhanced greenhouse effect — raising the average temperature."},
+ {topic:"greenhouse",type:"explain",marks:2,
+  q:"Define albedo and state how a region's albedo changes when its sea ice melts.",
+  points:["Albedo = total reflected power ÷ total incident power (1)","Melting ice exposes darker ocean → albedo decreases (1)"],
+  model:"Albedo is the ratio of total reflected power to total incident power.\nMelting ice exposes darker ocean with much lower albedo, so the region's albedo decreases and it absorbs more radiation."},
+ {topic:"greenhouse",type:"explain",marks:1,
+  q:"State the role of carbon dioxide in the greenhouse effect.",
+  points:["Absorbs outgoing infrared from Earth and re-radiates some back (1)"],
+  model:"Carbon dioxide absorbs outgoing infrared radiation emitted by the Earth and re-radiates some of it back towards the surface."},
+ {topic:"greenhouse",type:"explain",marks:2,
+  q:"State two reasons why the solar power per unit area at the Earth's surface is less than the value just above the atmosphere.",
+  points:["Reflected by clouds/atmosphere (1)","Absorbed/scattered by atmosphere (or depends on latitude/time/weather) (1)"],
+  model:"Some radiation is reflected back to space by clouds and the atmosphere.\nSome is absorbed or scattered by the atmosphere; it also depends on latitude, time of day and weather."},
+
+ // ================= B.3 GAS LAWS =================
+ {topic:"gas",type:"calculate",marks:3,
+  q:"A container holds 0.025 mol of an ideal gas at 310 K in 6.0×10⁻⁴ m³. R = 8.31 J/(mol·K). Calculate the pressure.",
+  points:["PV = nRT → P = nRT/V (1)","Correct substitution, T in K (1)","≈ 1.07×10⁵ Pa with unit (1)"],
+  model:"P = nRT/V = (0.025 × 8.31 × 310)/(6.0×10⁻⁴) = 64.4/6.0×10⁻⁴ ≈ 1.07×10⁵ Pa"},
+ {topic:"gas",type:"calculate",marks:3,
+  q:"A fixed mass of gas at 100 kPa and 300 K is heated at constant volume to 450 K. Calculate the new pressure.",
+  points:["Constant V → P₁/T₁ = P₂/T₂ (1)","Substitution with T in K (1)","150 kPa with unit (1)"],
+  model:"P₁/T₁ = P₂/T₂ → P₂ = 100 × 450/300 = 150 kPa"},
+ {topic:"gas",type:"calculate",marks:2,
+  q:"A gas at 200 kPa occupies 0.50 m³. At constant temperature it is compressed to 0.20 m³. Calculate the new pressure.",
+  points:["Boyle: P₁V₁ = P₂V₂ (1)","P₂ = 200 × 0.50/0.20 = 500 kPa (1)"],
+  model:"Constant T → P₁V₁ = P₂V₂\nP₂ = (200 × 0.50)/0.20 = 500 kPa"},
+ {topic:"gas",type:"calculate",marks:3,
+  q:"A gas occupies 2.0×10⁻³ m³ at 27 °C and 101 kPa. It is heated to 127 °C while the pressure rises to 150 kPa. Calculate the new volume.",
+  points:["Combined gas law P₁V₁/T₁ = P₂V₂/T₂ (1)","Converts both temps to K (300, 400) (1)","V₂ ≈ 1.8×10⁻³ m³ with unit (1)"],
+  model:"P₁V₁/T₁ = P₂V₂/T₂, T₁ = 300 K, T₂ = 400 K\nV₂ = P₁V₁T₂/(T₁P₂) = (101×2.0×10⁻³×400)/(300×150)\nV₂ ≈ 1.8×10⁻³ m³"},
+ {topic:"gas",type:"calculate",marks:2,
+  q:"An ideal monatomic gas has pressure 5.3×10⁵ Pa in 2.1×10⁻⁴ m³. Calculate its internal energy.",
+  points:["U = (3/2)PV (1)","≈ 167 J with unit (1)"],
+  model:"U = (3/2)PV = 1.5 × 5.3×10⁵ × 2.1×10⁻⁴ ≈ 167 J"},
+ {topic:"gas",type:"calculate",marks:3,
+  q:"A gas has pressure 5.3×10⁵ Pa, volume 2.1×10⁻⁴ m³ and temperature 310 K. kᵦ = 1.38×10⁻²³ J/K. Calculate the number of particles.",
+  points:["PV = NkᵦT → N = PV/(kᵦT) (1)","Substitution, T in K (1)","≈ 2.6×10²² particles (1)"],
+  model:"N = PV/(kᵦT) = (5.3×10⁵ × 2.1×10⁻⁴)/(1.38×10⁻²³ × 310)\nN ≈ 111.3 / 4.28×10⁻²¹ ≈ 2.6×10²²"},
+ {topic:"gas",type:"calculate",marks:2,
+  q:"Calculate the average kinetic energy of one molecule of an ideal gas at 300 K. kᵦ = 1.38×10⁻²³ J/K.",
+  points:["avg KE = (3/2)kᵦT (1)","≈ 6.2×10⁻²¹ J with unit (1)"],
+  model:"avg KE = (3/2)kᵦT = 1.5 × 1.38×10⁻²³ × 300 ≈ 6.2×10⁻²¹ J"},
+ {topic:"gas",type:"calculate",marks:2,
+  q:"How many molecules are in 36 g of water? Molar mass of water = 18 g/mol, Nₐ = 6.02×10²³.",
+  points:["n = m/M = 2.0 mol, then N = nNₐ (1)","≈ 1.2×10²⁴ molecules (1)"],
+  model:"n = 36/18 = 2.0 mol\nN = nNₐ = 2.0 × 6.02×10²³ ≈ 1.2×10²⁴"},
+ {topic:"gas",type:"showthat",marks:2,
+  q:"For an ideal gas at constant temperature, show that doubling the pressure halves the volume.",
+  points:["States PV = constant at constant T (Boyle) (1)","If P → 2P then V → V/2 to keep PV constant (1)"],
+  model:"At constant T, PV = constant (Boyle's law).\nIf pressure becomes 2P, then to keep PV constant the volume must become V/2.  ✓"},
+ {topic:"gas",type:"explain",marks:3,
+  q:"A gas is compressed to half its volume at constant temperature. Explain in molecular terms why the pressure increases.",
+  points:["Average KE/speed unchanged (T constant) (1)","Molecules hit walls more frequently / shorter time between collisions (1)","Greater rate of change of momentum at walls → higher pressure (1)"],
+  model:"Temperature constant → average kinetic energy (speed) unchanged.\nIn half the volume the molecules collide with the walls more frequently (less time between collisions).\nThe rate of change of momentum at the walls increases, so the pressure increases."},
+ {topic:"gas",type:"explain",marks:2,
+  q:"Air is compressed very quickly in a fire piston and its temperature rises. Explain, in terms of molecular behaviour, why the temperature increases.",
+  points:["Work done on the gas increases its internal energy (1)","Average KE / mean speed of particles increases → higher temperature (1)"],
+  model:"Compressing the gas quickly does work on it, increasing its internal energy.\nThis raises the average kinetic energy (mean speed) of the molecules, so the temperature increases."},
+ {topic:"gas",type:"explain",marks:1,
+  q:"State what is meant by an ideal gas.",
+  points:["No intermolecular forces (only KE, no PE); obeys gas laws at all P,V,T (1)"],
+  model:"A gas with no intermolecular forces (particles have only kinetic energy, no potential energy) that obeys the gas laws at all pressures, volumes and temperatures."},
+ {topic:"gas",type:"explain",marks:2,
+  q:"Explain why the temperature of a boiling liquid stays constant while energy is continuously supplied.",
+  points:["Energy breaks intermolecular bonds → PE increases (1)","Average KE unchanged so temperature constant (1)"],
+  model:"The supplied energy breaks intermolecular bonds, increasing potential energy.\nThe average kinetic energy is unchanged, so the temperature stays constant."},
+
+ // ================= B.5 CIRCUITS =================
+ {topic:"circuits",type:"calculate",marks:3,
+  q:"A 12 V battery (negligible internal resistance) is connected to 3.0 Ω and 9.0 Ω in series. Calculate the current and the p.d. across the 9.0 Ω resistor.",
+  points:["R_total = 12 Ω, I = 1.0 A (1)","Current same in series (1)","V across 9 Ω = 9.0 V (1)"],
+  model:"R_total = 3.0 + 9.0 = 12 Ω\nI = V/R = 12/12 = 1.0 A (same in series)\nV across 9 Ω = IR = 1.0 × 9.0 = 9.0 V"},
+ {topic:"circuits",type:"calculate",marks:2,
+  q:"Two 6.0 Ω resistors are connected in parallel across a 12 V supply. Calculate the total resistance and total current.",
+  points:["R_p = 6/2 = 3.0 Ω (1)","I = 12/3.0 = 4.0 A (1)"],
+  model:"Two equal in parallel: R_p = R/2 = 3.0 Ω\nI = V/R_p = 12/3.0 = 4.0 A"},
+ {topic:"circuits",type:"calculate",marks:3,
+  q:"A cell of emf ε drives 0.50 A through a 10 Ω external resistor. Internal resistance r = 2.0 Ω. Calculate ε and the terminal p.d.",
+  points:["ε = I(R+r) (1)","ε = 0.50 × 12 = 6.0 V (1)","Terminal pd = ε − Ir = 5.0 V (1)"],
+  model:"ε = I(R + r) = 0.50 × (10 + 2.0) = 6.0 V\nTerminal pd = ε − Ir = 6.0 − (0.50 × 2.0) = 5.0 V"},
+ {topic:"circuits",type:"calculate",marks:2,
+  q:"A 12 W lamp works at normal brightness on a 12 V supply. Calculate the current through it and its resistance.",
+  points:["I = P/V = 1.0 A (1)","R = V/I = 12 Ω (1)"],
+  model:"I = P/V = 12/12 = 1.0 A\nR = V/I = 12/1.0 = 12 Ω"},
+ {topic:"circuits",type:"calculate",marks:2,
+  q:"A resistor dissipates power when 0.25 A flows through it and the p.d. across it is 8.0 V. Calculate the power and the resistance.",
+  points:["P = IV = 2.0 W (1)","R = V/I = 32 Ω (1)"],
+  model:"P = IV = 0.25 × 8.0 = 2.0 W\nR = V/I = 8.0/0.25 = 32 Ω"},
+ {topic:"circuits",type:"calculate",marks:3,
+  q:"A wire has resistance 4.0 Ω. A second wire of the same material has twice the length and twice the diameter. Calculate the resistance of the second wire.",
+  points:["R ∝ L/d² (area ∝ d²) (1)","Length ×2 → ×2; diameter ×2 → area ×4 → ÷4 (1)","R₂ = 4.0 × (2/4) = 2.0 Ω (1)"],
+  model:"R = ρL/A, A = π(d/2)² so R ∝ L/d²\nLength ×2 → ×2; diameter ×2 → area ×4 → ÷4\nR₂ = 4.0 × 2/4 = 2.0 Ω"},
+ {topic:"circuits",type:"calculate",marks:2,
+  q:"In a potential divider, a 9.0 V supply is across two resistors in series, R₁ = 1.0 kΩ and R₂ = 2.0 kΩ. Calculate the p.d. across R₂.",
+  points:["V₂ = Vin × R₂/(R₁+R₂) (1)","V₂ = 9.0 × 2/3 = 6.0 V (1)"],
+  model:"V₂ = Vin × R₂/(R₁+R₂) = 9.0 × 2000/3000 = 6.0 V"},
+ {topic:"circuits",type:"calculate",marks:3,
+  q:"A 6.0 Ω resistor is in series with a parallel combination of two 4.0 Ω resistors, all connected to a 9.0 V battery (no internal resistance). Calculate the total current from the battery.",
+  points:["Parallel pair → 2.0 Ω (1)","R_total = 6.0 + 2.0 = 8.0 Ω (1)","I = 9.0/8.0 ≈ 1.1 A (1)"],
+  model:"Parallel: 4.0/2 = 2.0 Ω\nR_total = 6.0 + 2.0 = 8.0 Ω\nI = V/R_total = 9.0/8.0 ≈ 1.1 A"},
+ {topic:"circuits",type:"showthat",marks:2,
+  q:"Two identical resistors each of resistance R are connected in parallel. Show that their combined resistance is R/2.",
+  points:["1/R_p = 1/R + 1/R = 2/R (1)","R_p = R/2 — target reached (1)"],
+  model:"1/R_p = 1/R + 1/R = 2/R\nR_p = R/2  ✓"},
+ {topic:"circuits",type:"showthat",marks:2,
+  q:"A power supply of voltage V is connected across a resistor R. Show that the power dissipated can be written P = V²/R.",
+  points:["Starts from P = IV and Ohm's law I = V/R (1)","Substitutes to get P = V²/R — target reached (1)"],
+  model:"P = IV, and from Ohm's law I = V/R\nP = (V/R)V = V²/R  ✓"},
+ {topic:"circuits",type:"explain",marks:2,
+  q:"As the current through a filament lamp increases, describe and explain what happens to its resistance.",
+  points:["Resistance increases (1)","Filament gets hotter; ions vibrate more, impede electrons (1)"],
+  model:"The resistance increases.\nThe filament gets hotter, so the metal ions vibrate more and impede the electrons more — on an I–V graph the line curves over."},
+ {topic:"circuits",type:"explain",marks:2,
+  q:"A student says that when a switch closes, the bulb furthest from the battery lights last because electrons must travel to it from the battery. Explain why this is wrong.",
+  points:["Free electrons already exist throughout the wire (1)","All start moving essentially simultaneously when switch closes → all bulbs light together (1)"],
+  model:"Free electrons are already present throughout the whole circuit before the switch closes.\nWhen the switch closes the field is set up almost instantly and all electrons start moving together, so all bulbs light at the same time."},
+ {topic:"circuits",type:"explain",marks:2,
+  q:"Distinguish between the emf of a cell and the potential difference across its terminals.",
+  points:["EMF: energy per unit charge from the source (no current flowing) (1)","Terminal pd: energy per charge delivered to the circuit, less than emf when current flows due to r (1)"],
+  model:"EMF is the energy supplied per unit charge by the source when no current flows.\nTerminal p.d. is the energy per unit charge delivered to the external circuit; when current flows it is less than the emf because of the p.d. across the internal resistance (V = ε − Ir)."},
+ {topic:"circuits",type:"explain",marks:2,
+  q:"Explain where an ammeter and a voltmeter should be placed in a circuit, and why.",
+  points:["Ammeter in series (ideally zero resistance) (1)","Voltmeter in parallel across the component (ideally infinite resistance) (1)"],
+  model:"An ammeter is connected in series so the same current flows through it; it ideally has zero resistance so it does not change the current.\nA voltmeter is connected in parallel across the component; it ideally has infinite resistance so it draws no current."},
+ {topic:"circuits",type:"explain",marks:1,
+  q:"State Ohm's law.",
+  points:["Current ∝ p.d. at constant temperature (V = IR) (1)"],
+  model:"The current through a conductor is proportional to the potential difference across it, provided the temperature stays constant (V = IR)."},
+ {topic:"circuits",type:"explain",marks:2,
+  q:"A resistor D is added in parallel with resistor B in a circuit that also has resistors A and C in series with the battery. Explain why A and C become brighter.",
+  points:["Adding parallel branch lowers total resistance → total current increases (1)","Greater current through A and C → greater p.d. across them → brighter (1)"],
+  model:"Adding D in parallel with B reduces the combination's resistance, so the total circuit resistance falls and the total current increases.\nThis larger current flows through A and C, increasing the p.d. across them, so they get brighter."},
+];
+let topic="mixed", qtype="any", current=null, score={done:0,got:0,total:0};
+
+function renderChips(){
+  const tc=document.getElementById("topicChips");
+  tc.innerHTML="";
+  TOPICS.forEach(t=>{
+    const b=document.createElement("button");
+    b.className="chip"+(topic===t.id?" on":"");
+    b.textContent=t.label;
+    if(topic===t.id){b.style.background=t.color;b.style.borderColor=t.color;}
+    b.onclick=()=>{topic=t.id;renderChips();};
+    tc.appendChild(b);
+  });
+  const yc=document.getElementById("typeChips");
+  yc.innerHTML="";
+  TYPES.forEach(t=>{
+    const b=document.createElement("button");
+    b.className="chip"+(qtype===t.id?" on":"");
+    b.textContent=t.label;
+    if(qtype===t.id){b.style.background="#333";b.style.borderColor="#333";}
+    b.onclick=()=>{qtype=t.id;renderChips();};
+    yc.appendChild(b);
+  });
+}
+
+function pickQuestion(){
+  let pool=BANK.filter(q=>(topic==="mixed"||q.topic===topic)&&(qtype==="any"||q.type===qtype));
+  if(pool.length===0)pool=BANK.filter(q=>topic==="mixed"||q.topic===topic);
+  if(pool.length===0)pool=BANK;
+  // avoid immediate repeat
+  let pick;
+  do{pick=pool[Math.floor(Math.random()*pool.length)];}while(pool.length>1&&pick===current);
+  return pick;
+}
+
+function topicMeta(id){return TOPICS.find(t=>t.id===id);}
+
+function showQuestion(){
+  current=pickQuestion();
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("qcard").classList.remove("hidden");
+  document.getElementById("revealArea").classList.add("hidden");
+  document.getElementById("nextBtn").classList.add("hidden");
+  document.getElementById("revealBtn").classList.remove("hidden");
+  document.getElementById("ansBox").value="";
+  const tm=topicMeta(current.topic);
+  document.getElementById("qCt").textContent=({showthat:"Show that / Deduce",calculate:"Calculate",explain:"Explain / Describe"})[current.type]||current.type;
+  document.getElementById("qCt").style.color=tm.color;
+  const pill=document.getElementById("qPill");
+  pill.textContent=tm.label; pill.style.background=tm.color;
+  document.getElementById("qMarks").textContent=current.marks;
+  document.getElementById("qText").textContent=current.q;
+}
+
+function reveal(){
+  const mp=document.getElementById("markPoints");
+  mp.innerHTML="<b>Mark scheme — award yourself a point for each you hit:</b><br>"+
+    current.points.map(p=>"• "+p).join("<br>");
+  document.getElementById("modelAns").textContent=current.model;
+  document.getElementById("revealArea").classList.remove("hidden");
+  document.getElementById("revealBtn").classList.add("hidden");
+}
+
+function selfMark(v){
+  score.done++;
+  score.total+=current.marks;
+  if(v==="full")score.got+=current.marks;
+  else if(v==="part")score.got+=Math.max(1,Math.round(current.marks/2));
+  document.getElementById("sDone").textContent=score.done;
+  document.getElementById("sScore").textContent=score.got+"/"+score.total;
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+document.getElementById("genBtn").onclick=showQuestion;
+document.getElementById("revealBtn").onclick=reveal;
+document.getElementById("nextBtn").onclick=showQuestion;
+document.querySelectorAll(".smbtn").forEach(b=>b.onclick=()=>selfMark(b.dataset.v));
+renderChips();
+</script>
+</body>
+</html>
